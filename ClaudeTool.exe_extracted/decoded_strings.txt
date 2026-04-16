@@ -1,0 +1,76 @@
+=== ALL STRING CONSTANTS WITH CHINESE DECODED ===
+
+[<module> @ L1] 
+IPC Bridge - 进程间通信模块
+实现 standalone GUI 进程和 MCP 进程之间的反馈请求转发。
+使用 TCP socket + 长度前缀 JSON 协议。
+
+[<module> @ L1] ~
+[<module> @ L1] .claude-tool
+[<module> @ L1] ipc.port
+[<module> @ L1] data
+[_send_msg @ L21] 发送长度前缀的 JSON 消息
+[_send_msg @ L21] utf-8
+[_send_msg @ L21] >I
+[<module> @ L1] return
+[_recv_msg @ L27] 接收长度前缀的 JSON 消息
+[_recv_msg @ L27] >I
+[_recv_msg @ L27] utf-8
+[_recv_exactly @ L41] 精确接收 n 字节
+[IPCServer @ L52] IPCServer
+[IPCServer @ L52] IPC 服务端 - 在 standalone 模式运行，接收 MCP 进程的反馈请求
+[start @ L62] 启动 IPC 服务，监听反馈请求
+[start @ L62] 127.0.0.1
+[start @ L62] w
+[start @ L62] IPC server listening on 127.0.0.1:
+[start @ L62] IPC server failed to start on port 
+[start @ L62] : 
+[_accept_loop @ L82] IPC accept error: 
+[_handle_client @ L95] type
+[_handle_client @ L95] 
+[_handle_client @ L95] ping
+[_handle_client @ L95] status
+[_handle_client @ L95] ok
+[_handle_client @ L95] request_feedback
+[_handle_client @ L95] summary
+[_handle_client @ L95] project_dir
+[_handle_client @ L95] error
+[_handle_client @ L95] unknown type: 
+[_handle_client @ L95] IPC handle client error: 
+[stop @ L127] IPC server stopped
+[<module> @ L1] IPCServer
+[IPCClient @ L141] IPCClient
+[IPCClient @ L141] IPC 客户端 - MCP 进程用来与已有 GUI 进程通信
+[IPCClient @ L141] return
+[is_server_running @ L144] 检测是否有 IPC 服务在运行（通过发 ping 验证，支持重试）
+[is_server_running @ L144] 127.0.0.1
+[is_server_running @ L144] type
+[is_server_running @ L144] ping
+[is_server_running @ L144] status
+[is_server_running @ L144] ok
+[IPCClient @ L141] summary
+[IPCClient @ L141] project_dir
+[request_feedback @ L163] 
+发送反馈请求到已有 GUI 进程。
+返回 (text, images_base64_list)
+
+[request_feedback @ L163] 127.0.0.1
+[request_feedback @ L163] request_feedback
+[request_feedback @ L163] text
+[request_feedback @ L163] 
+[request_feedback @ L163] images
+[<module> @ L1] IPCClient
+[RemoteGUIManager @ L184] RemoteGUIManager
+[RemoteGUIManager @ L184] 
+远程 GUI 管理器 - 在 MCP 进程中使用，
+通过 IPC 将反馈请求转发到 standalone GUI 进程。
+
+[_DefaultWindow @ L190] RemoteGUIManager._DefaultWindow
+[_DefaultWindow @ L190] 模拟窗口对象，提供自动点击器所需的默认属性
+[RemoteGUIManager @ L184] _DefaultWindow
+[RemoteGUIManager @ L184] summary
+[RemoteGUIManager @ L184] project_dir
+[RemoteGUIManager @ L184] return
+[<module> @ L1] RemoteGUIManager
+
+Total: 62

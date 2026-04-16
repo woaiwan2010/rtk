@@ -1,0 +1,14 @@
+[Login] redirect=http://127.0.0.1:5000/dashboard
+[Dashboard] status=200 len=13682
+[Dashboard] 三个标签页都存在 ✓
+[Generate] CT-ARWX-0HFX-WOV2
+[Generate] CT-AOR9-VYWK-W3EE
+[List] total=2
+  CT-AOR9-VYWK-W3EE  status=unsold  max_dev=3
+  CT-ARWX-0HFX-WOV2  status=unsold  max_dev=3
+[Status] 全部 unsold ✓
+[SetPlatform] {'code': 200, 'message': '已更新平台'}
+[Renew] {'code': 200, 'message': '已续期 60 天'}
+[Dashboard refresh] status=200 has_copyCode=True
+
+=== All tests passed ===

@@ -1,0 +1,6 @@
+1. Login: 200
+2. Gen1: CT-MBF0-ZCU1-4Y3Y
+3. Sell: {'code': 200, 'message': '已标记为已售出'}
+4. Sell again: {'code': 400, 'message': '只有未售状态才能出售'}
+5. Gen2: CT-V8BC-CR8B-ICLG
+6. Activate: 200 {'code': 200, 'data': {'activationId': '58c5475591eabeb39078a5645515ccf3', 'expiresAt': 1807733289949, 'licenseType': 'year'}}

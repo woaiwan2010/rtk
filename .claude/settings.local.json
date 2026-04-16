@@ -1,0 +1,24 @@
+{
+  "permissions": {
+    "allow": [
+      "Bash(pip show:*)",
+      "Bash(pip install:*)",
+      "Bash(python -c \"import pyinstxtractor; print\\('OK'\\)\")",
+      "Bash(python -m pyinstxtractor_ng ClaudeTool.exe)",
+      "Bash(grep -v -E \"^_|\\\\.pyc$|^PyQt5$\")",
+      "Bash(python -c \"import decompyle3; print\\(decompyle3.__version__\\)\")",
+      "Bash(python -c \"import uncompyle6; print\\(uncompyle6.__version__\\)\")",
+      "Bash(uncompyle6 launcher.pyc)",
+      "Bash(python3.13 -c ':*)",
+      "Bash(where python:*)",
+      "Bash(python -c ':*)",
+      "Bash(python:*)",
+      "Bash(where pycdc:*)",
+      "Read(//c/Python313/**)",
+      "Read(//c/Users/lenovo/AppData/Local/Programs/Python/Python313/**)",
+      "Bash(wc -l F:/test/ClaudeTool_rewrite/*.py F:/test/ClaudeTool_rewrite/src/*.py)",
+      "Bash(ls F:/test/ClaudeTool_rewrite/src/*.py)",
+      "Bash(xargs wc:*)"
+    ]
+  }
+}

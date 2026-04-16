@@ -1,0 +1,737 @@
+=== Code object: <module> ===
+File: src\feedback_window.py
+Args: ()
+Locals: ()
+Names: ('__doc__', 'sys', 'os', 'json', 'time', 'base64', 'tempfile', 'logging', 'datetime', 'PyQt5.QtWidgets', 'QMainWindow', 'QWidget', 'QVBoxLayout', 'QHBoxLayout', 'QLabel', 'QTextEdit', 'QPlainTextEdit', 'QPushButton', 'QSplitter', 'QScrollArea', 'QFrame', 'QSizePolicy', 'QFileDialog', 'QApplication', 'QLineEdit', 'QComboBox', 'QShortcut', 'PyQt5.QtCore', 'Qt', 'pyqtSignal', 'QTimer', 'QBuffer', 'QByteArray', 'PyQt5.QtGui', 'QFont', 'QKeySequence', 'QIcon', 'QPixmap', 'QImage', 'QScreen', 'styles', 'MAIN_STYLE', '', 'notification', 'getLogger', '__name__', 'logger', 'path', 'join', 'expanduser', '_HISTORY_DIR', '_HISTORY_FILE', '_SETTINGS_FILE', 'FeedbackWindow', '_ScreenshotSelector')
+String constants:
+  '\n反馈窗口 - Qt 聊天界面\n'
+  '~'
+  '.claude-tool'
+  'chat_history.json'
+  'settings.json'
+  'FeedbackWindow'
+  '_ScreenshotSelector'
+Num constants: [0, 1]
+  === Code object: FeedbackWindow ===
+  File: src\feedback_window.py
+  Args: ()
+  Locals: ()
+  Names: ('__name__', '__module__', '__qualname__', '__firstlineno__', '__doc__', 'pyqtSignal', 'str', 'feedback_submitted', 'license_expired_signal', '__init__', '_build_ui', '_setup_shortcuts', 'eventFilter', 'staticmethod', '_clipboard_has_image_url', '_update_license_display', '_start_countdown', '_stop_countdown', '_tick_countdown', '_show_activation_dialog', '_on_license_expired', '_on_screenshot', '_do_screenshot', '_on_region_selected', '_on_region_cancelled', '_on_paste_image', '_on_select_image', '_on_clear_images', 'QPixmap', '_add_image', '_clear_preview_layout', '_update_preview', '_images_to_base64_list', '_save_images_to_temp', '_load_history', '_save_history', '_add_history_entry', '_restore_history_to_display', '_on_search_history', '_on_show_all_history', '_display_filtered_history', '_on_clear_history', '_check_license_valid', 'show_ai_message', '_on_send', 'property', 'is_waiting', 'auto_allow_enabled', 'auto_keep_enabled', 'auto_retry_enabled', '_on_renew_click', '_on_check_update', '_get_current_version', '_change_font_size', '_set_window_icon', '_load_ui_settings', '_save_ui_settings', '_ensure_quota_saving_enabled', '__static_attributes__', '__classcell__')
+  String constants:
+    'FeedbackWindow'
+    '主反馈窗口 - 类似 Claude King 的聊天界面'
+    'pixmap'
+    'summary'
+    'project_dir'
+  Num constants: [32]
+    === Code object: __init__ ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self',)
+    Names: ('super', '__init__', '_waiting', '_message_count', '_today_count', 'datetime', 'now', 'strftime', '_start_date', '_attached_images', '_history', '_is_showing_history', '_license_expires_at', '_countdown_timer', '_font_size', '_load_ui_settings', 'setWindowTitle', 'setMinimumSize', 'resize', 'setStyleSheet', 'MAIN_STYLE', '_set_window_icon', '_load_history', '_build_ui', '_setup_shortcuts', '_restore_history_to_display', 'license_expired_signal', 'connect', '_on_license_expired')
+    String constants:
+      '%Y-%m-%d'
+      'Claude Tool — Claude 全系列模型无限使用，支持 Opus 4.6 及后续所有模型无限使用'
+    Num constants: [False, 0, 14, 900, 600, 1100, 700]
+    === Code object: _build_ui ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self', 'central', 'main_layout', 'top_bar', 'top_h', 'title_label', 'right_widget', 'right_h', 'qq_label', 'splitter', 'left_panel', 'left_vbox', 'ai_header', 'ai_h', 'title_row', 'search_row', 'right_panel', 'right_vbox', 'input_header', 'inp_h', 'input_content', 'ic_layout', 'tips', 'attach_frame', 'att_layout', 'btn_row', 'att_label', 'send_row', 'content_wrapper', 'cw_layout', 'bottom_bar', 'bot_h', 'logo_label')
+    Names: ('QWidget', 'setCentralWidget', 'QVBoxLayout', 'setContentsMargins', 'setSpacing', 'setObjectName', 'setFixedHeight', 'QHBoxLayout', 'QLabel', 'setStyleSheet', 'addWidget', 'addStretch', 'status_label', 'license_label', 'QPushButton', 'renew_btn', 'setProperty', 'setFixedWidth', 'setVisible', 'clicked', 'connect', '_on_renew_click', '_update_license_display', 'QSplitter', 'Qt', 'Horizontal', 'setHandleWidth', 'btn_font_down', '_font_size', 'font_size_label', 'setAlignment', 'AlignCenter', 'btn_font_up', 'btn_clear_history', '_on_clear_history', 'addLayout', 'QLineEdit', 'history_search', 'setPlaceholderText', 'returnPressed', '_on_search_history', 'btn_search', 'btn_show_all', '_on_show_all_history', 'QTextEdit', 'ai_display', 'setReadOnly', 'QPlainTextEdit', 'input_area', 'installEventFilter', 'setWordWrap', 'btn_screenshot', '_on_screenshot', 'btn_paste', '_on_paste_image', 'btn_select', '_on_select_image', 'btn_clear', '_on_clear_images', 'image_preview_area', 'image_preview_layout', 'hide', 'send_btn', 'setEnabled', '_on_send', 'setSizes', '_ensure_quota_saving_enabled', 'version_label', 'setCursor', 'PointingHandCursor', 'setToolTip', 'mousePressEvent', 'stats_label')
+    String constants:
+      'topBar'
+      'Claude Tool'
+      'titleLabel'
+      'color: #303133; font-size: 16px; font-weight: bold;'
+      '● 已启用'
+      'statusLabel'
+      ''
+      'licenseLabel'
+      'color: #3fb950; font-size: 12px;'
+      '续费'
+      'class'
+      'attachBtn'
+      '售后QQ: 345235793'
+      'color: #303133; font-size: 11px; font-weight: 500;'
+      'aiPanel'
+      'aiPanelHeader'
+      '🤖 AI 回复内容:'
+      '−'
+      'px'
+      'color: #909399; font-size: 11px; min-width: 32px;'
+      '+'
+      '清空历史'
+      '🔍 搜索历史对话...'
+      'QLineEdit { border: 1px solid #dcdfe6; border-radius: 4px; padding: 2px 8px; font-size: 12px; background: #fff; }'
+      '搜索'
+      '全部'
+      'aiMessageArea'
+      '等待 AI 消息...'
+      'inputPanel'
+      'inputHeader'
+      '✏️ 请输入请求:'
+      'inputArea'
+      '请输入您的请求、指示或问题...\n\n您可以:\n• 确认 AI 的工作成果\n• 提供下一步指示\n• 指出需要修改的地方\n• 提供额外的上下文信息'
+      '💡 提示:  Enter 换行 | Ctrl+Enter 发送 | Ctrl+V 粘贴文字/图片'
+      'tipsLabel'
+      'attachmentSection'
+      '📎 附件 (截图/图片):'
+      '截图'
+      '粘贴'
+      '选择'
+      '清空'
+      'background-color: transparent;'
+      '🚀 发送请求'
+      'sendButton'
+      'bottomBar'
+      '🔵'
+      'font-size: 14px;'
+      'V1.3.0'
+      'versionLabel'
+      '点击检查更新'
+      '📊 今日: 0'
+      'statsLabel'
+    Num constants: [0, 54, 12, 50, False, 3, 72, 4, 32, 70, 6, 26, True, 36, 8, 1, 60, 90, 400, 600]
+      === Code object: <lambda> ===
+      File: src\feedback_window.py
+      Args: ()
+      Locals: ()
+      Names: ('_change_font_size',)
+      String constants:
+      Num constants: [-2]
+      === Code object: <lambda> ===
+      File: src\feedback_window.py
+      Args: ()
+      Locals: ()
+      Names: ('_change_font_size',)
+      String constants:
+      Num constants: [2]
+      === Code object: <lambda> ===
+      File: src\feedback_window.py
+      Args: ('e',)
+      Locals: ('e',)
+      Names: ('_on_check_update',)
+      String constants:
+      Num constants: []
+    === Code object: _setup_shortcuts ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self', 'shortcut')
+    Names: ('QShortcut', 'QKeySequence', 'activated', 'connect', '_on_send')
+    String constants:
+      'Ctrl+Enter 快速提交'
+      'Ctrl+Return'
+    Num constants: []
+    === Code object: eventFilter ===
+    File: src\feedback_window.py
+    Args: ('self', 'obj', 'event')
+    Locals: ('self', 'obj', 'event', 'clipboard', 'mime')
+    Names: ('input_area', 'type', 'KeyPress', 'key', 'Qt', 'Key_V', 'modifiers', 'ControlModifier', 'QApplication', 'clipboard', 'mimeData', 'hasImage', '_clipboard_has_image_url', '_on_paste_image', 'super', 'eventFilter')
+    String constants:
+      '拦截输入区的 Ctrl+V：剪贴板有图片时粘贴图片，否则走默认文本粘贴'
+    Num constants: [True]
+    === Code object: _clipboard_has_image_url ===
+    File: src\feedback_window.py
+    Args: ('mime',)
+    Locals: ('mime', 'url', 'path', 'ext')
+    Names: ('hasUrls', 'urls', 'toLocalFile', 'os', 'path', 'isfile', 'splitext', 'lower')
+    String constants:
+      '检查剪贴板 URL 是否为图片文件'
+    Num constants: [1, True, False]
+    === Code object: _update_license_display ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self', 'license_client', 'valid', 'remaining', 'expires_at')
+    Names: ('src', 'license_client', 'verify', '_license_expires_at', '_start_countdown', 'license_label', 'setText', 'setStyleSheet', 'renew_btn', 'setVisible', '_stop_countdown', 'send_btn', 'setEnabled', 'input_area', 'Exception', 'QTimer', 'singleShot', '_update_license_display')
+    String constants:
+      '更新许可证剩余时间显示，启动倒计时'
+      '网络异常'
+      '⚠️ 网络异常'
+      'color: #d29922; font-size: 12px; margin-left: 12px;'
+      '🔑 未激活'
+      'color: #f85149; font-size: 12px; margin-left: 12px;'
+      'background: #f85149; color: white; border: none; border-radius: 4px; padding: 2px 10px; font-size: 12px; font-weight: bold;'
+      ''
+    Num constants: [0, False, True, 10800000]
+    === Code object: _start_countdown ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self',)
+    Names: ('_countdown_timer', 'QTimer', 'timeout', 'connect', '_tick_countdown', 'isActive', 'start')
+    String constants:
+      '启动每秒倒计时'
+    Num constants: [1000]
+    === Code object: _stop_countdown ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self',)
+    Names: ('_countdown_timer', 'isActive', 'stop')
+    String constants:
+      '停止倒计时'
+    Num constants: []
+    === Code object: _tick_countdown ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self', 'now', 'remaining', 'total_seconds', 'days', 'hours', 'minutes', 'seconds', 'text', 'color')
+    Names: ('_license_expires_at', '_stop_countdown', 'datetime', 'now', 'int', 'total_seconds', 'license_label', 'setText', 'setStyleSheet', 'renew_btn', 'setVisible', '_show_activation_dialog')
+    String constants:
+      '每秒更新倒计时显示'
+      '🔑 已过期'
+      'color: #f85149; font-size: 12px; margin-left: 12px;'
+      'background: #f85149; color: white; border: none; border-radius: 4px; padding: 2px 10px; font-size: 12px; font-weight: bold;'
+      '🔑 '
+      '天'
+      '02d'
+      ':'
+      '#f85149'
+      'background: #f85149; color: white; border: none; border-radius: 4px; padding: 2px 10px; font-size: 12px;'
+      '#d29922'
+      'background: #d29922; color: white; border: none; border-radius: 4px; padding: 2px 10px; font-size: 12px;'
+      '#3fb950'
+      'color: '
+      '; font-size: 12px; margin-left: 12px;'
+    Num constants: [0, True, 86400, 3600, 60, 600, False]
+    === Code object: _show_activation_dialog ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self', 'ActivationDialog', 'dlg', 'result', 'e')
+    Names: ('activation_window', 'ActivationDialog', 'exec', 'is_activated', '_update_license_display', 'send_btn', 'setEnabled', 'input_area', '_waiting', 'Exception', 'logger', 'error')
+    String constants:
+      '弹出激活码输入对话框 — 未激活/已过期时弹出，可关闭但关闭后禁用功能'
+      'Activation dialog error: '
+    Num constants: [1, True, False]
+    === Code object: _on_license_expired ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self',)
+    Names: ('logger', 'warning', 'send_btn', 'setEnabled', 'input_area', '_waiting', '_license_expires_at', '_stop_countdown', 'license_label', 'setText', 'setStyleSheet', 'renew_btn', 'setVisible', '_show_activation_dialog')
+    String constants:
+      '\n许可证过期处理（由心跳线程通过信号触发，在主线程执行）:\n1. 禁用右侧输入区\n2. 弹出不可关闭的强制续费激活框\n'
+      'License expired detected, disabling input and showing renewal dialog'
+      '🔑 已过期'
+      'color: #f85149; font-size: 12px; margin-left: 12px;'
+      'background: #f85149; color: white; border: none; border-radius: 4px; padding: 2px 10px; font-size: 12px; font-weight: bold;'
+    Num constants: [False, True]
+    === Code object: _on_screenshot ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self', 'e')
+    Names: ('showMinimized', 'QApplication', 'processEvents', 'QTimer', 'singleShot', '_do_screenshot', 'Exception', 'logger', 'error')
+    String constants:
+      '截取截图 — 先最小化自身，然后显示全屏选区叠加层让用户框选'
+      'Screenshot error: '
+    Num constants: [500]
+    === Code object: _do_screenshot ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self', 'screen', 'full_pixmap', 'e')
+    Names: ('QApplication', 'primaryScreen', 'grabWindow', 'isNull', 'logger', 'warning', 'showNormal', 'raise_', 'activateWindow', '_ScreenshotSelector', '_region_selector', 'region_selected', 'connect', '_on_region_selected', 'selection_cancelled', '_on_region_cancelled', 'showFullScreen', 'Exception', 'error')
+    String constants:
+      '延迟执行截图：先抓全屏，再弹出选区工具让用户自定义截取区域'
+      'Screenshot returned null pixmap'
+      'Screenshot capture error: '
+    Num constants: [0]
+    === Code object: _on_region_selected ===
+    File: src\feedback_window.py
+    Args: ('self', 'pixmap')
+    Locals: ('self', 'pixmap')
+    Names: ('isNull', '_add_image', 'logger', 'info', 'showNormal', 'raise_', 'activateWindow')
+    String constants:
+      '用户完成框选后回调'
+      'Region screenshot captured successfully'
+    Num constants: []
+    === Code object: _on_region_cancelled ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self',)
+    Names: ('showNormal', 'raise_', 'activateWindow')
+    String constants:
+      '用户取消框选'
+    Num constants: []
+    === Code object: _on_paste_image ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self', 'clipboard', 'mime', 'image', 'pixmap', 'url', 'path', 'ext', 'e')
+    Names: ('QApplication', 'clipboard', 'mimeData', 'hasImage', 'image', 'isNull', 'QPixmap', 'fromImage', '_add_image', 'logger', 'info', 'hasUrls', 'urls', 'toLocalFile', 'os', 'path', 'isfile', 'splitext', 'lower', 'Exception', 'error')
+    String constants:
+      '从剪贴板粘贴图片'
+      'Image pasted from clipboard'
+      'Image pasted from file: '
+      'No image found in clipboard'
+      'Paste image error: '
+    Num constants: [1]
+    === Code object: _on_select_image ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self', 'file_path', '_', 'pixmap', 'e')
+    Names: ('QFileDialog', 'getOpenFileName', 'os', 'path', 'isfile', 'QPixmap', 'isNull', '_add_image', 'logger', 'info', 'Exception', 'error')
+    String constants:
+      '打开文件对话框选择图片'
+      '选择图片'
+      ''
+      '图片文件 (*.png *.jpg *.jpeg *.bmp *.gif *.webp);;所有文件 (*)'
+      'Image selected: '
+      'Select image error: '
+    Num constants: []
+    === Code object: _on_clear_images ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self',)
+    Names: ('_attached_images', 'clear', '_clear_preview_layout', 'image_preview_area', 'hide', 'logger', 'info')
+    String constants:
+      '清空所有附件图片'
+      'Images cleared'
+    Num constants: []
+    === Code object: _add_image ===
+    File: src\feedback_window.py
+    Args: ('self', 'pixmap')
+    Locals: ('self', 'pixmap')
+    Names: ('_attached_images', 'append', '_update_preview')
+    String constants:
+      '添加一张图片到附件列表并更新预览'
+    Num constants: []
+    === Code object: _clear_preview_layout ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self', 'item', 'w')
+    Names: ('image_preview_layout', 'count', 'takeAt', 'widget', 'deleteLater')
+    String constants:
+      '清空预览布局中的所有缩略图'
+    Num constants: [1, 0]
+    === Code object: _update_preview ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self', 'count', 'i', 'pixmap', 'size', 'thumb', 'lbl')
+    Names: ('len', '_attached_images', '_clear_preview_layout', 'image_preview_area', 'hide', 'show', 'enumerate', 'max', 'scaled', 'Qt', 'KeepAspectRatio', 'SmoothTransformation', 'QLabel', 'setPixmap', 'setStyleSheet', 'setToolTip', 'image_preview_layout', 'insertWidget')
+    String constants:
+      '更新图片预览显示 - 多图横向递减缩略'
+      'border: 1px solid #dcdfe6; border-radius: 4px; padding: 2px; background: #fff;'
+      '图片 '
+      '/'
+    Num constants: [0, 40, 80, 10, 1]
+    === Code object: _images_to_base64_list ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self', 'result', 'pixmap', 'ba', 'buf', 'b64')
+    Names: ('_attached_images', 'QByteArray', 'QBuffer', 'open', 'WriteOnly', 'save', 'close', 'base64', 'b64encode', 'data', 'decode', 'append')
+    String constants:
+      '将附件图片转换为 base64 字符串列表'
+      'PNG'
+      'ascii'
+    Num constants: []
+    === Code object: _save_images_to_temp ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self', 'paths', 'i', 'pixmap', 'tmp')
+    Names: ('enumerate', '_attached_images', 'os', 'path', 'join', 'tempfile', 'gettempdir', 'int', 'time', 'save', 'append')
+    String constants:
+      '将附件图片保存到临时文件，返回路径列表'
+      'claude_feedback_img_'
+      '_'
+      '.png'
+      'PNG'
+    Num constants: []
+    === Code object: _load_history ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self', 'f', 'e')
+    Names: ('os', 'path', 'isfile', '_HISTORY_FILE', 'open', 'json', 'load', '_history', 'datetime', 'now', 'strftime', 'sum', '_today_count', 'logger', 'info', 'len', 'Exception', 'error')
+    String constants:
+      '从文件加载历史记录'
+      'r'
+      'utf-8'
+      '%Y-%m-%d'
+      'Loaded '
+      ' history messages'
+      'Failed to load history: '
+    Num constants: []
+      === Code object: <genexpr> ===
+      File: src\feedback_window.py
+      Args: ('.0',)
+      Locals: ('.0', 'msg')
+      Names: ('get', 'startswith')
+      String constants:
+        'role'
+        'user'
+        'timestamp'
+        ''
+      Num constants: [1]
+    === Code object: _save_history ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self', 'f', 'e')
+    Names: ('os', 'makedirs', '_HISTORY_DIR', 'open', '_HISTORY_FILE', 'json', 'dump', '_history', 'Exception', 'logger', 'error')
+    String constants:
+      '保存历史记录到文件'
+      'w'
+      'utf-8'
+      'Failed to save history: '
+    Num constants: [True, False, 2]
+    === Code object: _add_history_entry ===
+    File: src\feedback_window.py
+    Args: ('self', 'role', 'content', 'project_dir')
+    Locals: ('self', 'role', 'content', 'project_dir', 'entry')
+    Names: ('datetime', 'now', 'strftime', '_history', 'append', '_save_history')
+    String constants:
+      '添加一条历史记录'
+      '%Y-%m-%d %H:%M:%S'
+      'project_dir'
+    Num constants: []
+    === Code object: _restore_history_to_display ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self', 'entry', 'ts', 'role', 'content', 'project_dir', 'content_escaped', 'separator_html', 'content_html', 'user_header_html', 'user_content_html')
+    Names: ('_history', 'ai_display', 'clear', 'get', 'replace', '_font_size', 'append', 'stats_label', 'setText', '_today_count', 'verticalScrollBar', 'QTimer', 'singleShot')
+    String constants:
+      '启动时恢复历史记录到 AI 显示区域'
+      'timestamp'
+      ''
+      'role'
+      'content'
+      'project_dir'
+      '&'
+      '&amp;'
+      '<'
+      '&lt;'
+      '>'
+      '&gt;'
+      '\n'
+      '<br>'
+      'ai'
+      '<div style="color: #6c7086; margin: 8px 0 4px 0;">'
+      '════════════════════════════════════════'
+      '<br>🤖 '
+      '</div>'
+      '<div style="color: #a6e3a1; font-size: '
+      'px;">'
+      '<div style="color: #89b4fa; font-size: '
+      'px;">📁 项目: '
+      'user'
+      'px; border-left: 3px solid #89b4fa; padding-left: 8px; margin: 8px 0 2px 0;">👤 ['
+      '] 用户反馈:</div>'
+      '<div style="color: #cdd6f4; font-size: '
+      'px; border-left: 3px solid #89b4fa; padding-left: 8px;">'
+      '📊 今日: '
+    Num constants: [1, 100]
+      === Code object: <lambda> ===
+      File: src\feedback_window.py
+      Args: ()
+      Locals: ()
+      Names: ('setValue', 'maximum')
+      String constants:
+      Num constants: []
+    === Code object: _on_search_history ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self', 'keyword', 'entry', 'filtered')
+    Names: ('history_search', 'text', 'strip', '_history', 'lower', 'get', '_display_filtered_history')
+    String constants:
+      '搜索历史记录'
+      'content'
+      ''
+    Num constants: []
+    === Code object: _on_show_all_history ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self',)
+    Names: ('history_search', 'clear', 'ai_display', '_restore_history_to_display')
+    String constants:
+      '显示全部历史'
+    Num constants: []
+    === Code object: _display_filtered_history ===
+    File: src\feedback_window.py
+    Args: ('self', 'entries', 'keyword')
+    Locals: ('self', 'entries', 'keyword', 'entry', 'ts', 'role', 'content', 'content_escaped')
+    Names: ('ai_display', 'clear', 'append', 'len', 'get', 'replace', '_font_size')
+    String constants:
+      '显示搜索结果'
+      '<div style="color: #6c7086;">🔍 未找到包含 "'
+      '" 的对话记录</div>'
+      '<div style="color: #6c7086;">🔍 搜索 "'
+      '" - 找到 '
+      ' 条结果:</div>'
+      'timestamp'
+      ''
+      'role'
+      'content'
+      '&'
+      '&amp;'
+      '<'
+      '&lt;'
+      '>'
+      '&gt;'
+      '\n'
+      '<br>'
+      'ai'
+      '<div style="color: #6c7086; margin: 8px 0 4px 0;">'
+      '══════════════════════════════'
+      '<br>🤖 '
+      '</div>'
+      '<div style="color: #a6e3a1; font-size: '
+      'px;">'
+      'user'
+      '<div style="color: #89b4fa; font-size: '
+      'px; border-left: 3px solid #89b4fa; padding-left: 8px; margin: 8px 0 2px 0;">👤 ['
+      '] 用户反馈:</div>'
+      '<div style="color: #cdd6f4; font-size: '
+      'px; border-left: 3px solid #89b4fa; padding-left: 8px;">'
+    Num constants: []
+    === Code object: _on_clear_history ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self',)
+    Names: ('_history', 'clear', '_save_history', 'ai_display', '_today_count', 'stats_label', 'setText', 'logger', 'info')
+    String constants:
+      '清空所有历史记录'
+      '📊 今日: 0'
+      'History cleared'
+    Num constants: [0]
+    === Code object: _check_license_valid ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self', 'license_client', 'valid', 'remaining', 'expires_at', 'valid2', '_', 'e')
+    Names: ('src', 'license_client', 'verify', '_show_activation_dialog', 'Exception', 'logger', 'error')
+    String constants:
+      '检查许可证是否有效，无效时弹出激活并阻止使用'
+      '网络异常'
+      'License check error: '
+    Num constants: [0, True, False]
+    === Code object: show_ai_message ===
+    File: src\feedback_window.py
+    Args: ('self', 'summary', 'project_dir')
+    Locals: ('self', 'summary', 'project_dir', 'timestamp', 'separator_html', 'content_escaped', 'content_html', 'project_html', 'sb')
+    Names: ('_check_license_valid', '_waiting', 'send_btn', 'setEnabled', 'input_area', 'clear', 'setFocus', '_add_history_entry', 'datetime', 'now', 'strftime', 'replace', '_font_size', 'ai_display', 'append', 'verticalScrollBar', 'setValue', 'maximum', 'notification', 'play', 'show', 'raise_', 'activateWindow', 'setWindowState', 'windowState', 'Qt', 'WindowMinimized', 'WindowActive')
+    String constants:
+      '显示 AI 消息，进入等待用户输入状态'
+      'ai'
+      '%Y-%m-%d %H:%M:%S'
+      '<div style="color: #6c7086; margin: 8px 0 4px 0;">'
+      '════════════════════════════════════════'
+      '<br>🤖 '
+      '<br>'
+      '</div>'
+      '&'
+      '&amp;'
+      '<'
+      '&lt;'
+      '>'
+      '&gt;'
+      '\n'
+      '<div style="color: #a6e3a1; font-size: '
+      'px;">'
+      ''
+      '<div style="color: #89b4fa; font-size: '
+      'px;">📁 项目: '
+    Num constants: [False, True, 1]
+    === Code object: _on_send ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self', 'text', 'images_b64', 'images_json', 'timestamp', 'user_header_html', 'text_escaped', 'user_content_html', 'sb')
+    Names: ('_waiting', '_check_license_valid', 'input_area', 'toPlainText', 'strip', '_attached_images', 'send_btn', 'setEnabled', '_images_to_base64_list', 'json', 'dumps', 'datetime', 'now', 'strftime', '_font_size', 'replace', 'ai_display', 'append', 'len', 'verticalScrollBar', 'setValue', 'maximum', '_add_history_entry', '_today_count', 'stats_label', 'setText', 'clear', '_on_clear_images', 'feedback_submitted', 'emit')
+    String constants:
+      '用户点击发送'
+      '[]'
+      '%Y-%m-%d %H:%M:%S'
+      '<div style="color: #89b4fa; font-size: '
+      'px; border-left: 3px solid #89b4fa; padding-left: 8px; margin: 8px 0 2px 0;">👤 ['
+      '] 用户反馈:</div>'
+      '&'
+      '&amp;'
+      '<'
+      '&lt;'
+      '>'
+      '&gt;'
+      '\n'
+      '<br>'
+      '<div style="color: #cdd6f4; font-size: '
+      'px; border-left: 3px solid #89b4fa; padding-left: 8px;">'
+      '</div>'
+      'px; padding-left: 11px;">📎 '
+      ' 张图片已附加</div>'
+      ''
+      'user'
+      '📊 今日: '
+    Num constants: [False, 1]
+    === Code object: is_waiting ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self',)
+    Names: ('_waiting',)
+    String constants:
+    Num constants: []
+    === Code object: auto_allow_enabled ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self',)
+    Names: ()
+    String constants:
+    Num constants: [False]
+    === Code object: auto_keep_enabled ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self',)
+    Names: ()
+    String constants:
+    Num constants: [False]
+    === Code object: auto_retry_enabled ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self',)
+    Names: ()
+    String constants:
+    Num constants: [False]
+    === Code object: _on_renew_click ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self',)
+    Names: ('_show_activation_dialog', '_update_license_display')
+    String constants:
+      '点击续费按钮'
+    Num constants: []
+    === Code object: _on_check_update ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self', 'check_update', 'show_update_dialog', 'need_update', 'info', 'latest', 'e')
+    Names: ('src.auto_updater', 'check_update', 'show_update_dialog', 'version_label', 'setText', 'QApplication', 'processEvents', 'get', 'QTimer', 'singleShot', 'Exception', 'logger', 'error')
+    String constants:
+      '手动检查更新'
+      '检查中...'
+      'latestVersion'
+      '?'
+      '发现新版本 V'
+      '已是最新版本 ✓'
+      'Check update error: '
+      '检查失败'
+    Num constants: [0, 3000]
+      === Code object: <lambda> ===
+      File: src\feedback_window.py
+      Args: ()
+      Locals: ()
+      Names: ('version_label', 'setText', '_get_current_version')
+      String constants:
+        'V'
+      Num constants: []
+      === Code object: <lambda> ===
+      File: src\feedback_window.py
+      Args: ()
+      Locals: ()
+      Names: ('version_label', 'setText', '_get_current_version')
+      String constants:
+        'V'
+      Num constants: []
+    === Code object: _get_current_version ===
+    File: src\feedback_window.py
+    Args: ()
+    Locals: ('CLIENT_VERSION',)
+    Names: ('src.license_client', 'CLIENT_VERSION', 'ImportError')
+    String constants:
+      '?.?.?'
+    Num constants: [0]
+    === Code object: _change_font_size ===
+    File: src\feedback_window.py
+    Args: ('self', 'delta')
+    Locals: ('self', 'delta', 'new_size')
+    Names: ('_font_size', 'font_size_label', 'setText', '_save_ui_settings', 'ai_display', 'clear', '_restore_history_to_display')
+    String constants:
+      '调整 AI 回复区字体大小'
+      'px'
+    Num constants: [10, 24]
+    === Code object: _set_window_icon ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self', 'base_dir', 'name', 'icon_path', 'e')
+    Names: ('getattr', 'sys', '_MEIPASS', 'os', 'path', 'dirname', 'executable', '__compiled__', 'abspath', '__file__', 'NameError', 'join', 'isfile', 'setWindowIcon', 'QIcon', 'Exception', 'logger', 'debug')
+    String constants:
+      '设置窗口图标'
+      '_MEIPASS'
+      'frozen'
+      'Set window icon error: '
+    Num constants: [False]
+    === Code object: _load_ui_settings ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self', 'f', 'data')
+    Names: ('os', 'path', 'isfile', '_SETTINGS_FILE', 'open', 'json', 'load', 'get', '_font_size', 'Exception')
+    String constants:
+      '加载 UI 设置（字体大小等）'
+      'r'
+      'utf-8'
+      'font_size'
+    Num constants: [14]
+    === Code object: _save_ui_settings ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self', 'data', 'f', 'e')
+    Names: ('os', 'makedirs', '_HISTORY_DIR', '_font_size', 'open', '_SETTINGS_FILE', 'json', 'dump', 'Exception', 'logger', 'error')
+    String constants:
+      '保存 UI 设置'
+      'font_size'
+      'w'
+      'utf-8'
+      'Save settings error: '
+    Num constants: [True]
+    === Code object: _ensure_quota_saving_enabled ===
+    File: src\feedback_window.py
+    Args: ('self',)
+    Locals: ('self', 'is_quota_saving_active', 'enable_quota_saving_mode', 'ok', 'msg', 'e')
+    Names: ('vscode_config', 'is_quota_saving_active', 'enable_quota_saving_mode', 'logger', 'info', 'Exception', 'warning')
+    String constants:
+      '确保省配额模式始终开启'
+      'Quota saving auto-enabled: '
+      'Quota saving enable error: '
+    Num constants: [1]
+  === Code object: _ScreenshotSelector ===
+  File: src\feedback_window.py
+  Args: ()
+  Locals: ()
+  Names: ('__name__', '__module__', '__qualname__', '__firstlineno__', '__doc__', 'pyqtSignal', 'QPixmap', 'region_selected', 'selection_cancelled', '__init__', 'paintEvent', 'mousePressEvent', 'mouseMoveEvent', 'mouseReleaseEvent', 'keyPressEvent', '__static_attributes__', '__classcell__')
+  String constants:
+    '_ScreenshotSelector'
+    '全屏半透明叠加层，让用户拖拽框选截图区域'
+    'full_pixmap'
+  Num constants: [1073]
+    === Code object: __init__ ===
+    File: src\feedback_window.py
+    Args: ('self', 'full_pixmap')
+    Locals: ('self', 'full_pixmap')
+    Names: ('super', '__init__', '_full_pixmap', '_origin', '_current', '_selecting', 'setWindowFlags', 'Qt', 'FramelessWindowHint', 'WindowStaysOnTopHint', 'Tool', 'setAttribute', 'WA_TranslucentBackground', 'setCursor', 'CrossCursor', 'setMouseTracking')
+    String constants:
+    Num constants: [False, True]
+    === Code object: paintEvent ===
+    File: src\feedback_window.py
+    Args: ('self', 'event')
+    Locals: ('self', 'event', 'QPainter', 'QColor', 'QPen', 'QBrush', 'QRegion', 'QRect', 'painter', 'rect', 'full_rect', 'size_text')
+    Names: ('PyQt5.QtGui', 'QPainter', 'QColor', 'QPen', 'QBrush', 'QRegion', 'PyQt5.QtCore', 'QRect', 'drawPixmap', '_full_pixmap', 'setBrush', 'setPen', 'Qt', 'NoPen', '_origin', '_current', 'normalized', 'rect', 'drawRect', 'width', 'top', 'bottom', 'height', 'left', 'right', 'SolidLine', 'NoBrush', 'drawText', 'setFont', 'QFont', 'AlignCenter', 'end')
+    String constants:
+      ' × '
+      'Microsoft YaHei'
+      '拖拽框选截图区域，按 Esc 取消'
+    Num constants: [0, 100, 1, 64, 158, 255, 2, 4, 6, 14]
+    === Code object: mousePressEvent ===
+    File: src\feedback_window.py
+    Args: ('self', 'event')
+    Locals: ('self', 'event')
+    Names: ('button', 'Qt', 'LeftButton', 'pos', '_origin', '_current', '_selecting', 'update')
+    String constants:
+    Num constants: [True]
+    === Code object: mouseMoveEvent ===
+    File: src\feedback_window.py
+    Args: ('self', 'event')
+    Locals: ('self', 'event')
+    Names: ('_selecting', 'pos', '_current', 'update')
+    String constants:
+    Num constants: []
+    === Code object: mouseReleaseEvent ===
+    File: src\feedback_window.py
+    Args: ('self', 'event')
+    Locals: ('self', 'event', 'QRect', 'rect', 'cropped')
+    Names: ('button', 'Qt', 'LeftButton', '_selecting', 'pos', '_current', 'PyQt5.QtCore', 'QRect', '_origin', 'normalized', 'width', 'height', '_full_pixmap', 'copy', 'region_selected', 'emit', 'selection_cancelled', 'close')
+    String constants:
+    Num constants: [False, 0, 5]
+    === Code object: keyPressEvent ===
+    File: src\feedback_window.py
+    Args: ('self', 'event')
+    Locals: ('self', 'event')
+    Names: ('key', 'Qt', 'Key_Escape', 'selection_cancelled', 'emit', 'close')
+    String constants:
+    Num constants: []

@@ -1,0 +1,505 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Claude Tool - 授权管理</title>
+<style>
+*{margin:0;padding:0;box-sizing:border-box}
+body{font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif;
+  background:#1a1a2e;color:#e0e0e0;min-height:100vh}
+.topbar{background:#16213e;padding:16px 32px;display:flex;
+  align-items:center;justify-content:space-between;
+  border-bottom:1px solid #334155}
+.topbar h1{font-size:18px;color:#fff;display:flex;align-items:center;gap:8px}
+.topbar h1::before{content:'';width:3px;height:22px;
+  background:#4ade80;border-radius:2px}
+.topbar-right{display:flex;align-items:center;gap:16px}
+.topbar-right span{color:#94a3b8;font-size:14px}
+.btn{padding:8px 16px;border:none;border-radius:6px;font-size:13px;
+  cursor:pointer;font-weight:500;transition:all .2s}
+.btn-primary{background:#22c55e;color:#fff}
+.btn-primary:hover{background:#16a34a}
+.btn-danger{background:#ef4444;color:#fff}
+.btn-danger:hover{background:#dc2626}
+.btn-outline{background:transparent;color:#94a3b8;border:1px solid #475569}
+.btn-outline:hover{color:#fff;border-color:#94a3b8}
+.btn-sm{padding:5px 10px;font-size:12px}
+.btn-warn{background:#f59e0b;color:#000}
+.btn-warn:hover{background:#d97706}
+.btn-info{background:#3b82f6;color:#fff}
+.btn-info:hover{background:#2563eb}
+.btn-copy{background:#6366f1;color:#fff;padding:3px 8px;font-size:11px;
+  border-radius:4px;border:none;cursor:pointer}
+.btn-copy:hover{background:#4f46e5}
+.container{max-width:1200px;margin:0 auto;padding:24px}
+.stats{display:grid;grid-template-columns:repeat(5,1fr);gap:16px;margin-bottom:24px}
+.stat-card{background:#16213e;border-radius:12px;padding:20px;
+  border:1px solid #1e3a5f}
+.stat-card .value{font-size:28px;font-weight:700;color:#fff}
+.stat-card .label{font-size:13px;color:#94a3b8;margin-top:4px}
+.tabs{display:flex;gap:0;margin-bottom:0;border-bottom:2px solid #1e3a5f}
+.tab{padding:12px 24px;font-size:14px;font-weight:500;cursor:pointer;
+  color:#94a3b8;border-bottom:2px solid transparent;margin-bottom:-2px;
+  transition:all .2s;background:none;border-top:none;border-left:none;border-right:none}
+.tab:hover{color:#e2e8f0}
+.tab.active{color:#22c55e;border-bottom-color:#22c55e}
+.tab-count{background:#334155;color:#94a3b8;padding:2px 8px;border-radius:10px;
+  font-size:11px;margin-left:6px}
+.tab.active .tab-count{background:#166534;color:#4ade80}
+.tab-panel{display:none}
+.tab-panel.active{display:block}
+.panel{background:#16213e;border-radius:0 0 12px 12px;
+  border:1px solid #1e3a5f;border-top:none;margin-bottom:24px}
+.panel-header{padding:16px 20px;border-bottom:1px solid #1e3a5f;
+  display:flex;align-items:center;justify-content:space-between}
+table{width:100%;border-collapse:collapse}
+th,td{padding:12px 16px;text-align:left;font-size:13px}
+th{color:#94a3b8;font-weight:500;border-bottom:1px solid #1e3a5f}
+tr:hover{background:#0f172a}
+.badge{display:inline-block;padding:3px 8px;border-radius:4px;
+  font-size:11px;font-weight:600}
+.badge-ok{background:#166534;color:#4ade80}
+.badge-warn{background:#713f12;color:#fbbf24}
+.badge-err{background:#7f1d1d;color:#f87171}
+.badge-info{background:#1e3a5f;color:#60a5fa}
+.badge-purple{background:#3b0764;color:#c084fc}
+.platform-tag{display:inline-block;padding:2px 8px;border-radius:4px;
+  font-size:11px;background:#1e293b;color:#94a3b8}
+.platform-tag.xianyu{background:#1e3a5f;color:#f97316}
+.platform-tag.alipay{background:#172554;color:#38bdf8}
+.devices-row{background:#0f172a}
+.devices-row td{padding:8px 16px 8px 48px}
+.device-item{display:flex;align-items:center;gap:12px;
+  padding:6px 0;font-size:12px;color:#94a3b8}
+.device-item .machine-name{color:#e2e8f0}
+.code-cell{font-family:monospace;color:#fff;display:flex;
+  align-items:center;gap:6px}
+.toast{position:fixed;top:20px;right:20px;background:#22c55e;color:#fff;
+  padding:10px 20px;border-radius:8px;font-size:13px;z-index:999;
+  opacity:0;transition:opacity .3s}
+.toast.show{opacity:1}
+.form-input{width:100%;padding:10px;background:#0f172a;
+  border:1px solid #334155;border-radius:6px;color:#e2e8f0;font-size:13px}
+.form-label{display:block;font-size:13px;color:#94a3b8;margin-bottom:6px}
+.form-group{margin-bottom:16px}
+.modal-bg{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);
+  z-index:100;align-items:center;justify-content:center}
+.modal-box{background:#16213e;border-radius:12px;padding:32px;width:420px;
+  border:1px solid #334155}
+.modal-title{margin-bottom:20px;color:#fff;font-size:16px}
+</style>
+</head>
+<body>
+<div id="toast" class="toast"></div>
+
+<!-- 顶栏 -->
+<div class="topbar">
+  <h1>🔐 Claude Tool 激活码管理</h1>
+  <div class="topbar-right">
+    <span>管理员: {{ username }}</span>
+    <button class="btn btn-primary btn-sm" onclick="showGenModal()">+ 生成新授权码</button>
+    <a href="/logout" class="btn btn-outline btn-sm">退出</a>
+  </div>
+</div>
+
+<!-- 主体 -->
+<div class="container">
+
+<!-- 统计卡片 -->
+<div class="stats">
+  <div class="stat-card">
+    <div class="value">{{ stats.total }}</div>
+    <div class="label">授权码总数</div>
+  </div>
+  <div class="stat-card">
+    <div class="value" style="color:#94a3b8">{{ stats.unsold }}</div>
+    <div class="label">未售</div>
+  </div>
+  <div class="stat-card">
+    <div class="value" style="color:#4ade80">{{ stats.sold }}</div>
+    <div class="label">已售出</div>
+  </div>
+  <div class="stat-card">
+    <div class="value" style="color:#fbbf24">{{ stats.expired }}</div>
+    <div class="label">已过期</div>
+  </div>
+  <div class="stat-card">
+    <div class="value">{{ stats.devices }}</div>
+    <div class="label">已绑定设备</div>
+  </div>
+</div>
+
+<!-- 标签页导航 -->
+<div class="tabs">
+  <button class="tab active" onclick="switchTab('unsold')">
+    未售 <span class="tab-count">{{ unsold|length }}</span>
+  </button>
+  <button class="tab" onclick="switchTab('sold')">
+    已售出 <span class="tab-count">{{ sold|length }}</span>
+  </button>
+  <button class="tab" onclick="switchTab('expired')">
+    已过期 <span class="tab-count">{{ expired|length }}</span>
+  </button>
+</div>
+<!-- ====== 未售 标签页 ====== -->
+<div id="tab-unsold" class="tab-panel active">
+<div class="panel">
+  <table>
+    <thead>
+      <tr>
+        <th>ID</th><th>授权码</th><th>类型</th><th>有效期</th>
+        <th>最大设备</th><th>创建时间</th><th>备注</th><th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for lic in unsold %}
+      <tr>
+        <td style="color:#64748b;font-size:12px">#{{ lic.id }}</td>
+        <td class="code-cell">
+          {{ lic.license_code }}
+          <button class="btn-copy" onclick="copyCode('{{ lic.license_code }}')">复制</button>
+        </td>
+        <td>{{ lic.license_type }}</td>
+        <td>{{ lic.expires_at_str }}</td>
+        <td>{{ lic.max_devices }}</td>
+        <td>{{ lic.created_at_str }}</td>
+        <td style="max-width:100px;overflow:hidden;text-overflow:ellipsis">{{ lic.note }}</td>
+        <td>
+          <button class="btn btn-sm" style="background:#10b981;color:#fff" onclick="sellLic('{{ lic.license_code }}')">出售</button>
+          <button class="btn btn-outline btn-sm" onclick="editLic('{{ lic.license_code }}',{{ lic.max_devices }},'{{ lic.note }}')">编辑</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteLic('{{ lic.license_code }}')">删除</button>
+        </td>
+      </tr>
+      {% endfor %}
+      {% if not unsold %}
+      <tr><td colspan="8" style="text-align:center;color:#64748b;padding:32px">暂无未售授权码</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+</div>
+<!-- ====== 已售出 标签页 ====== -->
+<div id="tab-sold" class="tab-panel">
+<div class="panel">
+  <table>
+    <thead>
+      <tr>
+        <th></th><th>ID</th><th>授权码</th><th>平台</th><th>售出时间</th><th>激活时间</th>
+        <th>到期时间</th><th>剩余</th><th>设备</th><th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for lic in sold %}
+      <tr>
+        <td><button class="btn btn-outline btn-sm" onclick="toggleDevices({{ lic.id }})">▶</button></td>
+        <td style="color:#64748b;font-size:12px">#{{ lic.id }}</td>
+        <td class="code-cell">
+          {{ lic.license_code }}
+          <button class="btn-copy" onclick="copyCode('{{ lic.license_code }}')">复制</button>
+        </td>
+        <td>
+          {% if lic.platform == '咸鱼' %}<span class="platform-tag xianyu">咸鱼</span>
+          {% elif lic.platform == '支付宝' %}<span class="platform-tag alipay">支付宝</span>
+          {% elif lic.platform %}<span class="platform-tag">{{ lic.platform }}</span>
+          {% else %}<span style="color:#64748b">-</span>{% endif %}
+        </td>
+        <td>{{ lic.sold_at_str }}</td>
+        <td>{{ lic.activated_at_str or '-' }}</td>
+        <td>{{ lic.expires_at_str }}</td>
+        <td><span class="badge badge-ok">{{ lic.remain_str }}</span></td>
+        <td>{{ lic.device_count }}/{{ lic.max_devices }}</td>
+        <td>
+          <button class="btn btn-info btn-sm" onclick="addTimeLic('{{ lic.license_code }}')">补时</button>
+          <button class="btn btn-warn btn-sm" onclick="revokeLic('{{ lic.license_code }}')">收回</button>
+          <button class="btn btn-outline btn-sm" onclick="editLic('{{ lic.license_code }}',{{ lic.max_devices }},'{{ lic.note }}')">编辑</button>
+          <button class="btn btn-outline btn-sm" onclick="setPlatform('{{ lic.license_code }}')">平台</button>
+        </td>
+      </tr>
+      <tr class="devices-row" id="dev-{{ lic.id }}" style="display:none">
+        <td colspan="10">
+          {% if lic.devices %}
+            {% for d in lic.devices %}
+            <div class="device-item">
+              <span style="color:#64748b;font-size:12px">#D{{ d.id }}</span>
+              <span class="machine-name">{{ d.machine_id[:16] }}...</span>
+              <span>{{ d.machine_name or '未知设备' }}</span>
+              <span>激活于 {{ d.activated_at_str }}</span>
+              <button class="btn btn-outline btn-sm" onclick="unbindDev({{ d.id }})">解绑</button>
+            </div>
+            {% endfor %}
+          {% else %}
+          <span style="color:#64748b">暂无绑定设备</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      {% if not sold %}
+      <tr><td colspan="10" style="text-align:center;color:#64748b;padding:32px">暂无已售出授权码</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+</div>
+
+<!-- ====== 已过期 标签页 ====== -->
+<div id="tab-expired" class="tab-panel">
+<div class="panel">
+  <table>
+    <thead>
+      <tr>
+        <th></th><th>ID</th><th>授权码</th><th>平台</th><th>售出时间</th><th>激活时间</th>
+        <th>过期时间</th><th>设备</th><th>操作</th>
+      </tr>
+    </thead>
+    <tbody>
+      {% for lic in expired %}
+      <tr>
+        <td><button class="btn btn-outline btn-sm" onclick="toggleDevices({{ lic.id }})">▶</button></td>
+        <td style="color:#64748b;font-size:12px">#{{ lic.id }}</td>
+        <td class="code-cell">
+          {{ lic.license_code }}
+          <button class="btn-copy" onclick="copyCode('{{ lic.license_code }}')">复制</button>
+        </td>
+        <td>
+          {% if lic.platform == '咸鱼' %}<span class="platform-tag xianyu">咸鱼</span>
+          {% elif lic.platform == '支付宝' %}<span class="platform-tag alipay">支付宝</span>
+          {% elif lic.platform %}<span class="platform-tag">{{ lic.platform }}</span>
+          {% else %}<span style="color:#64748b">-</span>{% endif %}
+        </td>
+        <td>{{ lic.sold_at_str }}</td>
+        <td>{{ lic.activated_at_str or '-' }}</td>
+        <td><span class="badge badge-warn">{{ lic.expires_at_str }}</span></td>
+        <td>{{ lic.device_count }}/{{ lic.max_devices }}</td>
+        <td>
+          <button class="btn btn-info btn-sm" onclick="addTimeLic('{{ lic.license_code }}')">补时</button>
+          <button class="btn btn-info btn-sm" onclick="renewLic('{{ lic.license_code }}')">续期</button>
+          <button class="btn btn-danger btn-sm" onclick="deleteLic('{{ lic.license_code }}')">删除</button>
+        </td>
+      </tr>
+      <tr class="devices-row" id="dev-{{ lic.id }}" style="display:none">
+        <td colspan="9">
+          {% if lic.devices %}
+            {% for d in lic.devices %}
+            <div class="device-item">
+              <span style="color:#64748b;font-size:12px">#D{{ d.id }}</span>
+              <span class="machine-name">{{ d.machine_id[:16] }}...</span>
+              <span>{{ d.machine_name or '未知设备' }}</span>
+              <span>激活于 {{ d.activated_at_str }}</span>
+            </div>
+            {% endfor %}
+          {% else %}
+          <span style="color:#64748b">暂无绑定设备</span>
+          {% endif %}
+        </td>
+      </tr>
+      {% endfor %}
+      {% if not expired %}
+      <tr><td colspan="9" style="text-align:center;color:#64748b;padding:32px">暂无已过期授权码</td></tr>
+      {% endif %}
+    </tbody>
+  </table>
+</div>
+</div>
+
+</div><!-- /container -->
+
+<!-- 生成弹窗 -->
+<div id="genModal" class="modal-bg">
+  <div class="modal-box">
+    <h3 class="modal-title">生成新授权码</h3>
+    <form id="genForm">
+      <div class="form-group">
+        <label class="form-label">授权类型</label>
+        <select name="licenseType" class="form-input">
+          <option value="day">天</option>
+          <option value="month" selected>月</option>
+          <option value="year">年</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">有效期数量</label>
+        <input type="number" name="duration" value="1" min="1" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">最大设备数</label>
+        <input type="number" name="maxDevices" value="1" min="1" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">备注</label>
+        <input type="text" name="note" placeholder="可选备注" class="form-input">
+      </div>
+      <div style="display:flex;gap:12px">
+        <button type="submit" class="btn btn-primary" style="flex:1">生成</button>
+        <button type="button" class="btn btn-outline" onclick="hideModal('genModal')">取消</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 编辑弹窗 -->
+<div id="editModal" class="modal-bg">
+  <div class="modal-box">
+    <h3 class="modal-title">编辑授权码</h3>
+    <form id="editForm">
+      <input type="hidden" id="editCode">
+      <div class="form-group">
+        <label class="form-label">最大设备数</label>
+        <input type="number" id="editMaxDev" min="1" class="form-input">
+      </div>
+      <div class="form-group">
+        <label class="form-label">备注</label>
+        <input type="text" id="editNote" class="form-input">
+      </div>
+      <div style="display:flex;gap:12px">
+        <button type="submit" class="btn btn-primary" style="flex:1">保存</button>
+        <button type="button" class="btn btn-outline" onclick="hideModal('editModal')">取消</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<!-- 续期弹窗 -->
+<div id="renewModal" class="modal-bg">
+  <div class="modal-box">
+    <h3 class="modal-title">续期授权码</h3>
+    <form id="renewForm">
+      <input type="hidden" id="renewCode">
+      <div class="form-group">
+        <label class="form-label">续期天数</label>
+        <input type="number" id="renewDays" value="30" min="1" class="form-input">
+      </div>
+      <div style="display:flex;gap:12px">
+        <button type="submit" class="btn btn-info" style="flex:1">确认续期</button>
+        <button type="button" class="btn btn-outline" onclick="hideModal('renewModal')">取消</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+<script>
+const TOKEN = "{{ token }}";
+const HDR = {"Content-Type":"application/json","Authorization":"Bearer "+TOKEN};
+
+function api(method, url, body) {
+  const opts = {method, headers: HDR};
+  if (body) opts.body = JSON.stringify(body);
+  return fetch(url, opts).then(r => r.json());
+}
+
+function toast(msg) {
+  const el = document.getElementById("toast");
+  el.textContent = msg; el.classList.add("show");
+  setTimeout(() => el.classList.remove("show"), 2000);
+}
+
+function copyCode(code) {
+  navigator.clipboard.writeText(code).then(() => toast("已复制: " + code));
+}
+
+function switchTab(name) {
+  document.querySelectorAll(".tab").forEach(t => t.classList.remove("active"));
+  document.querySelectorAll(".tab-panel").forEach(p => p.classList.remove("active"));
+  event.currentTarget.classList.add("active");
+  document.getElementById("tab-" + name).classList.add("active");
+}
+
+function toggleDevices(id) {
+  const el = document.getElementById("dev-" + id);
+  el.style.display = el.style.display === "none" ? "table-row" : "none";
+}
+
+function showModal(id) { document.getElementById(id).style.display = "flex"; }
+function hideModal(id) { document.getElementById(id).style.display = "none"; }
+function showGenModal() { showModal("genModal"); }
+
+function editLic(code, maxDev, note) {
+  document.getElementById("editCode").value = code;
+  document.getElementById("editMaxDev").value = maxDev;
+  document.getElementById("editNote").value = note;
+  showModal("editModal");
+}
+
+function renewLic(code) {
+  document.getElementById("renewCode").value = code;
+  document.getElementById("renewDays").value = 30;
+  showModal("renewModal");
+}
+
+function setPlatform(code) {
+  const p = prompt("设置平台 (咸鱼 / 支付宝 / 其他):", "");
+  if (p === null) return;
+  api("POST", "/api/admin/set_platform/" + code, {platform: p})
+    .then(r => { if (r.code===200) location.reload(); else alert(r.message); });
+}
+function sellLic(code) {
+  const p = prompt("选择出售平台 (咸鱼 / 支付宝 / 其他):", "咸鱼");
+  if (p === null) return;
+  api("POST", "/api/admin/sell/" + code, {platform: p})
+    .then(r => { if (r.code===200) { toast("已标记为已售出"); location.reload(); } else alert(r.message); });
+}
+function addTimeLic(code) {
+  const d = prompt("补时天数:", "30");
+  if (d === null || d === "") return;
+  const days = parseInt(d);
+  if (isNaN(days) || days <= 0) { alert("请输入有效天数"); return; }
+  api("POST", "/api/admin/renew/" + code, {days: days})
+    .then(r => { if (r.code===200) { toast("已补时 " + days + " 天"); location.reload(); } else alert(r.message); });
+}
+</script>
+<script>
+// 表单提交
+document.getElementById("genForm").onsubmit = async function(e) {
+  e.preventDefault();
+  const fd = new FormData(this);
+  const res = await fetch("/dashboard/generate", {
+    method:"POST", headers:HDR,
+    body: JSON.stringify({
+      licenseType: fd.get("licenseType"),
+      duration: parseInt(fd.get("duration")),
+      maxDevices: parseInt(fd.get("maxDevices")),
+      note: fd.get("note")
+    })
+  });
+  const data = await res.json();
+  if (data.code===200) { toast("生成成功: "+data.licenseCode); location.reload(); }
+  else alert(data.message);
+};
+
+document.getElementById("editForm").onsubmit = async function(e) {
+  e.preventDefault();
+  const code = document.getElementById("editCode").value;
+  const res = await api("PUT", "/api/admin/update/"+code, {
+    max_devices: parseInt(document.getElementById("editMaxDev").value),
+    note: document.getElementById("editNote").value
+  });
+  if (res.code===200) location.reload(); else alert(res.message);
+};
+
+document.getElementById("renewForm").onsubmit = async function(e) {
+  e.preventDefault();
+  const code = document.getElementById("renewCode").value;
+  const days = parseInt(document.getElementById("renewDays").value);
+  const res = await api("POST", "/api/admin/renew/"+code, {days});
+  if (res.code===200) { toast("续期成功"); location.reload(); }
+  else alert(res.message);
+};
+
+async function revokeLic(code) {
+  if (!confirm("确定收回 "+code+"？")) return;
+  const r = await api("POST","/api/admin/revoke/"+code);
+  if (r.code===200) location.reload(); else alert(r.message);
+}
+async function deleteLic(code) {
+  if (!confirm("确定删除 "+code+"？不可恢复！")) return;
+  const r = await api("DELETE","/api/admin/delete/"+code);
+  if (r.code===200) location.reload(); else alert(r.message);
+}
+async function unbindDev(actId) {
+  if (!confirm("确定解绑？")) return;
+  const r = await api("POST","/api/admin/unbind",{activationId:actId});
+  if (r.code===200) location.reload(); else alert(r.message);
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,24 @@
+Magic: f30d0d0a
+Flags bytes: 00000000
+Header rest: 0000000000000000
+
+=== MODULE LEVEL ===
+co_name: <module>
+co_filename: src\__init__.py
+co_firstlineno: 1
+co_argcount: 0
+co_kwonlyargcount: 0
+co_flags: 0 (0x0)
+co_stacksize: 1
+co_nlocals: 0
+co_varnames: ()
+co_names: ()
+co_freevars: ()
+co_cellvars: ()
+co_consts (1):
+  [0] None
+co_code (4 bytes): 95006700
+
+=== INSTRUCTIONS ===
+  offset=0 COPY_FREE_VARS arg=0 argval=0
+  offset=2 BUILD_LIST arg=0 argval=0

@@ -1,0 +1,430 @@
+Magic: f30d0d0a (Python 3.13)
+Flags: 00000000
+Rest of header: 0000000000000000
+File size: 11275 bytes
+
+=== MODULE LEVEL ===
+co_name: <module>
+co_filename: src\ipc_bridge.py
+co_firstlineno: 1
+co_argcount: 0
+co_kwonlyargcount: 0
+co_flags: 0 (0x0)
+co_stacksize: 5
+co_nlocals: 0
+co_varnames: ()
+co_names: ('__doc__', 'json', 'socket', 'struct', 'threading', 'logging', 'os', 'time', 'getLogger', '__name__', 'logger', 'IPC_PORT', 'path', 'join', 'expanduser', 'IPC_LOCK_DIR', 'IPC_PORT_FILE', 'dict', '_send_msg', '_recv_msg', '_recv_exactly', 'IPCServer', 'IPCClient', 'RemoteGUIManager')
+co_freevars: ()
+co_cellvars: ()
+co_consts (18):
+  [0] '\nIPC Bridge - 进程间通信模块\n实现 standalone GUI 进程和 MCP 进程之间的反馈请求转发。\n使用 TCP socket + 长度前缀 JSON 协议。\n'
+  [1] 0
+  [2] None
+  [3] 19788
+  [4] '~'
+  [5] '.claude-tool'
+  [6] 'ipc.port'
+  [7] 'data'
+  [8] CODE: _send_msg
+  [9] 'return'
+  [10] CODE: _recv_msg
+  [11] CODE: _recv_exactly
+  [12] CODE: IPCServer
+  [13] 'IPCServer'
+  [14] CODE: IPCClient
+  [15] 'IPCClient'
+  [16] CODE: RemoteGUIManager
+  [17] 'RemoteGUIManager'
+
+=== FUNCTION: _send_msg ===
+  file=src\ipc_bridge.py line=21
+  args=2 kw=0 flags=3
+  stacksize=8
+  varnames=('sock', 'data', 'payload')
+  names=('json', 'dumps', 'encode', 'sendall', 'struct', 'pack', 'len')
+  freevars=()
+  cellvars=()
+  consts (6):
+    [0] '发送长度前缀的 JSON 消息'
+    [1] False
+    [2] ('ensure_ascii',)
+    [3] 'utf-8'
+    [4] '>I'
+    [5] None
+
+=== FUNCTION: _recv_msg ===
+  file=src\ipc_bridge.py line=27
+  args=1 kw=0 flags=3
+  stacksize=5
+  varnames=('sock', 'raw_len', 'msg_len', 'data')
+  names=('_recv_exactly', 'struct', 'unpack', 'json', 'loads', 'decode')
+  freevars=()
+  cellvars=()
+  consts (7):
+    [0] '接收长度前缀的 JSON 消息'
+    [1] 4
+    [2] None
+    [3] '>I'
+    [4] 0
+    [5] 52428800
+    [6] 'utf-8'
+
+=== FUNCTION: _recv_exactly ===
+  file=src\ipc_bridge.py line=41
+  args=2 kw=0 flags=3
+  stacksize=8
+  varnames=('sock', 'n', 'data', 'chunk')
+  names=('len', 'recv', 'min')
+  freevars=()
+  cellvars=()
+  consts (4):
+    [0] '精确接收 n 字节'
+    [1] b''
+    [2] 65536
+    [3] None
+
+=== CLASS: IPCServer ===
+  file=src\ipc_bridge.py line=52
+  args=0 kw=0 flags=0
+  stacksize=1
+  varnames=()
+  names=('__name__', '__module__', '__qualname__', '__firstlineno__', '__doc__', '__init__', 'start', '_accept_loop', '_handle_client', 'stop', '__static_attributes__')
+  freevars=()
+  cellvars=()
+  consts (10):
+    [0] 'IPCServer'
+    [1] 52
+    [2] 'IPC 服务端 - 在 standalone 模式运行，接收 MCP 进程的反馈请求'
+    [3] CODE: __init__
+    [4] CODE: start
+    [5] CODE: _accept_loop
+    [6] CODE: _handle_client
+    [7] CODE: stop
+    [8] ('_request_lock', 'gui_manager', 'port', 'running', 'server_socket')
+    [9] None
+
+  === FUNCTION: __init__ ===
+    file=src\ipc_bridge.py line=55
+    args=2 kw=0 flags=3
+    stacksize=2
+    varnames=('self', 'gui_manager')
+    names=('gui_manager', 'server_socket', 'running', 'IPC_PORT', 'port', 'threading', 'Lock', '_request_lock')
+    freevars=()
+    cellvars=()
+    consts (2):
+      [0] None
+      [1] False
+
+  === FUNCTION: start ===
+    file=src\ipc_bridge.py line=62
+    args=1 kw=0 flags=3
+    stacksize=7
+    varnames=('self', 'f', 'thread', 'e')
+    names=('socket', 'AF_INET', 'SOCK_STREAM', 'server_socket', 'setsockopt', 'SOL_SOCKET', 'SO_REUSEADDR', 'bind', 'port', 'listen', 'settimeout', 'running', 'os', 'makedirs', 'IPC_LOCK_DIR', 'open', 'IPC_PORT_FILE', 'write', 'str', 'threading', 'Thread', '_accept_loop', 'start', 'logger', 'info', 'OSError', 'warning')
+    freevars=()
+    cellvars=()
+    consts (13):
+      [0] '启动 IPC 服务，监听反馈请求'
+      [1] 1
+      [2] '127.0.0.1'
+      [3] 5
+      [4] 2
+      [5] True
+      [6] ('exist_ok',)
+      [7] 'w'
+      [8] None
+      [9] ('target', 'daemon')
+      [10] 'IPC server listening on 127.0.0.1:'
+      [11] 'IPC server failed to start on port '
+      [12] ': '
+
+  === FUNCTION: _accept_loop ===
+    file=src\ipc_bridge.py line=82
+    args=1 kw=0 flags=3
+    stacksize=6
+    varnames=('self', 'client', 'addr', 'e')
+    names=('running', 'server_socket', 'accept', 'threading', 'Thread', '_handle_client', 'start', 'socket', 'timeout', 'Exception', 'logger', 'error')
+    freevars=()
+    cellvars=()
+    consts (4):
+      [0] None
+      [1] True
+      [2] ('target', 'args', 'daemon')
+      [3] 'IPC accept error: '
+
+  === FUNCTION: _handle_client ===
+    file=src\ipc_bridge.py line=95
+    args=2 kw=0 flags=3
+    stacksize=7
+    varnames=('self', 'client', 'msg', 'msg_type', 'summary', 'project_dir', 'text', 'images', 'e')
+    names=('settimeout', '_recv_msg', 'close', 'Exception', 'get', '_send_msg', '_request_lock', 'gui_manager', 'request_feedback', 'logger', 'error')
+    freevars=()
+    cellvars=()
+    consts (14):
+      [0] None
+      [1] 3600
+      [2] 'type'
+      [3] ''
+      [4] 'ping'
+      [5] 'status'
+      [6] 'ok'
+      [7] 'request_feedback'
+      [8] 'summary'
+      [9] 'project_dir'
+      [10] ('text', 'images')
+      [11] 'error'
+      [12] 'unknown type: '
+      [13] 'IPC handle client error: '
+
+  === FUNCTION: stop ===
+    file=src\ipc_bridge.py line=127
+    args=1 kw=0 flags=3
+    stacksize=4
+    varnames=('self',)
+    names=('running', 'server_socket', 'close', 'Exception', 'os', 'remove', 'IPC_PORT_FILE', 'logger', 'info')
+    freevars=()
+    cellvars=()
+    consts (3):
+      [0] None
+      [1] False
+      [2] 'IPC server stopped'
+
+=== CLASS: IPCClient ===
+  file=src\ipc_bridge.py line=141
+  args=0 kw=0 flags=0
+  stacksize=7
+  varnames=()
+  names=('__name__', '__module__', '__qualname__', '__firstlineno__', '__doc__', 'staticmethod', 'bool', 'is_server_running', 'str', 'tuple', 'request_feedback', '__static_attributes__')
+  freevars=()
+  cellvars=()
+  consts (11):
+    [0] 'IPCClient'
+    [1] 141
+    [2] 'IPC 客户端 - MCP 进程用来与已有 GUI 进程通信'
+    [3] 'return'
+    [4] CODE: is_server_running
+    [5] 'summary'
+    [6] 'project_dir'
+    [7] CODE: request_feedback
+    [8] ()
+    [9] None
+    [10] (3, 0.5)
+
+  === FUNCTION: is_server_running ===
+    file=src\ipc_bridge.py line=144
+    args=2 kw=0 flags=3
+    stacksize=6
+    varnames=('max_retries', 'retry_delay', 'attempt', 'sock', 'resp')
+    names=('range', 'socket', 'AF_INET', 'SOCK_STREAM', 'settimeout', 'connect', 'IPC_PORT', '_send_msg', '_recv_msg', 'close', 'get', 'Exception', 'time', 'sleep')
+    freevars=()
+    cellvars=()
+    consts (10):
+      [0] '检测是否有 IPC 服务在运行（通过发 ping 验证，支持重试）'
+      [1] 2
+      [2] '127.0.0.1'
+      [3] 'type'
+      [4] 'ping'
+      [5] 'status'
+      [6] 'ok'
+      [7] True
+      [8] 1
+      [9] False
+
+  === FUNCTION: request_feedback ===
+    file=src\ipc_bridge.py line=163
+    args=2 kw=0 flags=3
+    stacksize=7
+    varnames=('summary', 'project_dir', 'sock', 'response')
+    names=('socket', 'AF_INET', 'SOCK_STREAM', 'settimeout', 'connect', 'IPC_PORT', '_send_msg', '_recv_msg', 'close', 'get')
+    freevars=()
+    cellvars=()
+    consts (8):
+      [0] '\n发送反馈请求到已有 GUI 进程。\n返回 (text, images_base64_list)\n'
+      [1] 7200
+      [2] '127.0.0.1'
+      [3] 'request_feedback'
+      [4] ('type', 'summary', 'project_dir')
+      [5] 'text'
+      [6] ''
+      [7] 'images'
+
+=== CLASS: RemoteGUIManager ===
+  file=src\ipc_bridge.py line=184
+  args=0 kw=0 flags=0
+  stacksize=6
+  varnames=()
+  names=('__name__', '__module__', '__qualname__', '__firstlineno__', '__doc__', '_DefaultWindow', '__init__', 'str', 'tuple', 'request_feedback', '__static_attributes__')
+  freevars=()
+  cellvars=()
+  consts (12):
+    [0] 'RemoteGUIManager'
+    [1] 184
+    [2] '\n远程 GUI 管理器 - 在 MCP 进程中使用，\n通过 IPC 将反馈请求转发到 standalone GUI 进程。\n'
+    [3] CODE: _DefaultWindow
+    [4] '_DefaultWindow'
+    [5] CODE: __init__
+    [6] 'summary'
+    [7] 'project_dir'
+    [8] 'return'
+    [9] CODE: request_feedback
+    [10] ('window',)
+    [11] None
+
+  === CLASS: _DefaultWindow ===
+    file=src\ipc_bridge.py line=190
+    args=0 kw=0 flags=0
+    stacksize=1
+    varnames=()
+    names=('__name__', '__module__', '__qualname__', '__firstlineno__', '__doc__', 'auto_allow_enabled', 'auto_keep_enabled', 'auto_retry_enabled', '__static_attributes__')
+    freevars=()
+    cellvars=()
+    consts (7):
+      [0] 'RemoteGUIManager._DefaultWindow'
+      [1] 190
+      [2] '模拟窗口对象，提供自动点击器所需的默认属性'
+      [3] True
+      [4] False
+      [5] ()
+      [6] None
+
+  === FUNCTION: __init__ ===
+    file=src\ipc_bridge.py line=196
+    args=1 kw=0 flags=3
+    stacksize=2
+    varnames=('self',)
+    names=('_DefaultWindow', 'window')
+    freevars=()
+    cellvars=()
+    consts (1):
+      [0] None
+
+  === FUNCTION: request_feedback ===
+    file=src\ipc_bridge.py line=199
+    args=3 kw=0 flags=3
+    stacksize=4
+    varnames=('self', 'summary', 'project_dir')
+    names=('IPCClient', 'request_feedback')
+    freevars=()
+    cellvars=()
+    consts (1):
+      [0] None
+
+============================================================
+=== CODE OBJECT TREE ===
+<module>() [module] @ line 1
+  <module>(sock, data) [function] @ line 21
+  <module>(sock) [function] @ line 27
+  <module>(sock, n) [function] @ line 41
+  <module>() [class] @ line 52
+    <module>(self, gui_manager) [function] @ line 55
+    <module>(self) [function] @ line 62
+    <module>(self) [function] @ line 82
+    <module>(self, client) [function] @ line 95
+    <module>(self) [function] @ line 127
+  <module>() [class] @ line 141
+    <module>(max_retries, retry_delay) [function] @ line 144
+    <module>(summary, project_dir) [function] @ line 163
+  <module>() [class] @ line 184
+    <module>() [class] @ line 190
+    <module>(self) [function] @ line 196
+    <module>(self, summary, project_dir) [function] @ line 199
+
+============================================================
+=== ALL STRING CONSTANTS (flattened) ===
+  L  1 [<module>                 ] '\nIPC Bridge - 进程间通信模块\n实现 standalone GUI 进程和 MCP 进程之间的反馈请求转发。\n使用 TCP socket + 长度前缀 JSON 协议。\n'
+  L  1 [<module>                 ] '~'
+  L  1 [<module>                 ] '.claude-tool'
+  L  1 [<module>                 ] 'ipc.port'
+  L  1 [<module>                 ] 'data'
+  L 21 [_send_msg                ] '发送长度前缀的 JSON 消息'
+  L 21 [_send_msg                ] 'utf-8'
+  L 21 [_send_msg                ] '>I'
+  L  1 [<module>                 ] 'return'
+  L 27 [_recv_msg                ] '接收长度前缀的 JSON 消息'
+  L 27 [_recv_msg                ] '>I'
+  L 27 [_recv_msg                ] 'utf-8'
+  L 41 [_recv_exactly            ] '精确接收 n 字节'
+  L 52 [IPCServer                ] 'IPCServer'
+  L 52 [IPCServer                ] 'IPC 服务端 - 在 standalone 模式运行，接收 MCP 进程的反馈请求'
+  L 62 [start                    ] '启动 IPC 服务，监听反馈请求'
+  L 62 [start                    ] '127.0.0.1'
+  L 62 [start                    ] 'w'
+  L 62 [start                    ] 'IPC server listening on 127.0.0.1:'
+  L 62 [start                    ] 'IPC server failed to start on port '
+  L 62 [start                    ] ': '
+  L 82 [_accept_loop             ] 'IPC accept error: '
+  L 95 [_handle_client           ] 'type'
+  L 95 [_handle_client           ] ''
+  L 95 [_handle_client           ] 'ping'
+  L 95 [_handle_client           ] 'status'
+  L 95 [_handle_client           ] 'ok'
+  L 95 [_handle_client           ] 'request_feedback'
+  L 95 [_handle_client           ] 'summary'
+  L 95 [_handle_client           ] 'project_dir'
+  L 95 [_handle_client           ] 'error'
+  L 95 [_handle_client           ] 'unknown type: '
+  L 95 [_handle_client           ] 'IPC handle client error: '
+  L127 [stop                     ] 'IPC server stopped'
+  L  1 [<module>                 ] 'IPCServer'
+  L141 [IPCClient                ] 'IPCClient'
+  L141 [IPCClient                ] 'IPC 客户端 - MCP 进程用来与已有 GUI 进程通信'
+  L141 [IPCClient                ] 'return'
+  L144 [is_server_running        ] '检测是否有 IPC 服务在运行（通过发 ping 验证，支持重试）'
+  L144 [is_server_running        ] '127.0.0.1'
+  L144 [is_server_running        ] 'type'
+  L144 [is_server_running        ] 'ping'
+  L144 [is_server_running        ] 'status'
+  L144 [is_server_running        ] 'ok'
+  L141 [IPCClient                ] 'summary'
+  L141 [IPCClient                ] 'project_dir'
+  L163 [request_feedback         ] '\n发送反馈请求到已有 GUI 进程。\n返回 (text, images_base64_list)\n'
+  L163 [request_feedback         ] '127.0.0.1'
+  L163 [request_feedback         ] 'request_feedback'
+  L163 [request_feedback         ] 'text'
+  L163 [request_feedback         ] ''
+  L163 [request_feedback         ] 'images'
+  L  1 [<module>                 ] 'IPCClient'
+  L184 [RemoteGUIManager         ] 'RemoteGUIManager'
+  L184 [RemoteGUIManager         ] '\n远程 GUI 管理器 - 在 MCP 进程中使用，\n通过 IPC 将反馈请求转发到 standalone GUI 进程。\n'
+  L190 [_DefaultWindow           ] 'RemoteGUIManager._DefaultWindow'
+  L190 [_DefaultWindow           ] '模拟窗口对象，提供自动点击器所需的默认属性'
+  L184 [RemoteGUIManager         ] '_DefaultWindow'
+  L184 [RemoteGUIManager         ] 'summary'
+  L184 [RemoteGUIManager         ] 'project_dir'
+  L184 [RemoteGUIManager         ] 'return'
+  L  1 [<module>                 ] 'RemoteGUIManager'
+Total string constants: 62
+
+=== ALL NUMERIC CONSTANTS (flattened) ===
+  L  1 [<module>                 ] 0
+  L  1 [<module>                 ] 19788
+  L 27 [_recv_msg                ] 4
+  L 27 [_recv_msg                ] 0
+  L 27 [_recv_msg                ] 52428800
+  L 41 [_recv_exactly            ] 65536
+  L 52 [IPCServer                ] 52
+  L 62 [start                    ] 1
+  L 62 [start                    ] 5
+  L 62 [start                    ] 2
+  L 95 [_handle_client           ] 3600
+  L141 [IPCClient                ] 141
+  L144 [is_server_running        ] 2
+  L144 [is_server_running        ] 1
+  L163 [request_feedback         ] 7200
+  L184 [RemoteGUIManager         ] 184
+  L190 [_DefaultWindow           ] 190
+Total numeric constants: 17
+
+=== ALL TUPLE CONSTANTS (flattened) ===
+  L 21 [_send_msg                ] ('ensure_ascii',)
+  L 62 [start                    ] ('exist_ok',)
+  L 62 [start                    ] ('target', 'daemon')
+  L 82 [_accept_loop             ] ('target', 'args', 'daemon')
+  L 95 [_handle_client           ] ('text', 'images')
+  L 52 [IPCServer                ] ('_request_lock', 'gui_manager', 'port', 'running', 'server_socket')
+  L163 [request_feedback         ] ('type', 'summary', 'project_dir')
+  L141 [IPCClient                ] ()
+  L141 [IPCClient                ] (3, 0.5)
+  L190 [_DefaultWindow           ] ()
+  L184 [RemoteGUIManager         ] ('window',)
+Total tuple constants: 11
